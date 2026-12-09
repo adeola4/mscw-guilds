@@ -1,0 +1,5 @@
+{
+  "updated": "2026-12-09T18:20:00+00:00",
+  "note": "Guild directory feed. Listings are added from GitHub issues (template: guild-listing.md) after a basic check. Schema per guild: name, master, recruiting (yes|no), focus, hours, members, capacity, contact, contact_type, message, submitted_at, source.",
+  "guilds": []
+}

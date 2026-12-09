@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSCW Guild Board — MapleStory Classic World guild directory</title>
+<meta name="description" content="Find a guild or list yours. MapleStory Classic World guild directory — live from day one of the Hearth and Hollow update (Dec 9, 2026).">
+<style>
+:root{--bg:#0b0e14;--panel:#12161f;--line:#1f2633;--txt:#e6e9ef;--dim:#8b94a7;--green:#3ddc84;--amber:#ffc94d;--accent:#7aa2ff;--red:#ff5c5c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding-bottom:60px}
+a{color:var(--accent)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 18px;border-bottom:2px solid var(--line);margin-bottom:22px}
+h1{font-size:26px;letter-spacing:.5px}
+.sub{color:var(--dim);margin-top:6px;font-size:14px}
+.live{display:inline-block;background:#12291c;color:var(--green);border:1px solid #1e4a31;border-radius:20px;padding:2px 12px;font-size:12.5px;font-weight:600;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h2{font-size:15px;text-transform:uppercase;letter-spacing:1px;color:var(--amber);margin-bottom:10px}
+.card ul{list-style:none}
+.card li{padding:3px 0;font-size:14px;color:var(--txt)}
+.card li b{color:var(--green)}
+.src{color:var(--dim);font-size:12px;margin-top:10px}
+table.buys{width:100%;border-collapse:collapse;font-size:14px}
+table.buys td{padding:4px 6px;border-bottom:1px solid var(--line)}
+table.buys td:last-child{text-align:right;color:var(--amber);font-weight:600;white-space:nowrap}
+h2.sec{font-size:18px;margin:26px 0 12px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.controls input,.controls select{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 12px;font-size:14px}
+.controls input{flex:1;min-width:180px}
+.guilds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.gcard .gname{font-size:17px;font-weight:700}
+.gcard .tag{display:inline-block;font-size:11.5px;border-radius:12px;padding:1px 10px;margin:6px 6px 0 0;border:1px solid var(--line);color:var(--dim)}
+.gcard .tag.rec{color:var(--green);border-color:#1e4a31;background:#12291c}
+.gcard .msg{color:var(--dim);font-size:13.5px;margin-top:8px}
+.gcard .contact{margin-top:10px;font-size:13.5px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:30px;text-align:center;color:var(--dim)}
+.empty b{color:var(--txt)}
+footer{margin-top:40px;border-top:2px solid var(--line);padding-top:16px;color:var(--dim);font-size:12.5px}
+.step{color:var(--dim);font-size:13.5px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MSCW GUILD BOARD</h1>
+  <div class="sub">MapleStory Classic World (Windia) — find a guild, list yours. Free, public, day one.</div>
+  <span class="live" id="status">GUILDS LIVE — v3.0 Hearth and Hollow · Dec 9, 2026</span>
+</header>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Create-a-guild checklist</h2>
+    <ul>
+      <li>Character <b>Lv. 25+</b>, not already in a guild</li>
+      <li><b>500,000 mesos</b> in inventory</li>
+      <li>Talk to <b>Mariel</b> — Guild Headquarters, Lith Harbor</li>
+      <li>Join instead: <b>Lv. 10+</b> via guild invitation</li>
+      <li>Capacity <b>20 → 200</b> members (expand via Mariel, meso cost)</li>
+      <li><b>5 custom ranks</b> · Guild Journal · Guild Chat</li>
+      <li>Emblem by <b>Inky</b> · show it with a Guild Tag</li>
+      <li>Inactivity disband: 30 days (cap 20) · 60 days (cap 25–200)</li>
+    </ul>
+    <div class="src">Source: Nexon "December Update: Hearth and Hollow" patch notes, Dec 8 2026 — <a href="https://www.nexon.com/maplestory/news/update/49578" target="_blank" rel="noopener">nexon.com/maplestory/news/update/49578</a></div>
+  </div>
+  <div class="card">
+    <h2>What 500,000 mesos buys — live market</h2>
+    <table class="buys" id="buys"><tr><td colspan="2" style="color:var(--dim)">loading live prices from the MSCW market board…</td></tr></table>
+    <div class="src">Every guild founded today sinks 500k mesos. Prices: live medians from <a href="https://mscw-ticker.vercel.app" target="_blank" rel="noopener">mscw-ticker.vercel.app</a> (sample-gated, n= shown).</div>
+  </div>
+</div>
+
+<h2 class="sec">Guild directory</h2>
+<div class="controls">
+  <input id="q" type="search" placeholder="search guild name or message…">
+  <select id="frec"><option value="">recruiting: any</option><option value="yes">recruiting only</option></select>
+  <select id="ffoc"><option value="">focus: any</option></select>
+</div>
+<div id="guilds" class="guilds"></div>
+<div id="empty" class="empty" style="display:none">
+  <b>Guilds went live today.</b> This board is the first public directory for in-game MSCW guilds — listings land as guilds submit.<br>
+  <span class="step">Want your guild on the board? <a href="#" id="submitlink">Submit it here</a> — name, guild master, recruiting status, focus, active hours, member count, contact (Discord), one-line message.</span>
+</div>
+
+<h2 class="sec">List your guild</h2>
+<div class="card">
+  <ul>
+    <li>1. Copy the form below into a <a id="issuelink" href="#">new GitHub issue on this repo</a> (free account) — or send it in the MSCW Discord once the invite is posted.</li>
+    <li>2. Listings are checked and published to this board (usually within hours — this page updates itself).</li>
+    <li>3. Free forever. No RMT, no selling seats, no ads.</li>
+  </ul>
+  <pre class="src" style="white-space:pre-wrap;margin-top:10px;color:var(--txt)">Guild name:
+Guild master (IGN):
+Recruiting: yes/no
+Focus: PvE grinding / Party Quests / Social / Boss (King Clang) / Mixed
+Active hours (timezone):
+Members now / capacity:
+Contact (Discord tag or invite):
+One-line message to recruits:</pre>
+</div>
+
+<footer>
+  MSCW Guild Board · companion to the <a href="https://mscw-ticker.vercel.app">MSCW Market Board</a> · data repo <a href="https://github.com/adeola4/mscw-guilds">github.com/adeola4/mscw-guilds</a><br>
+  Guild-system facts quoted from Nexon's public patch notes. Not affiliated with Nexon. No real-money trading — listings facilitating RMT are removed. Prices are observed listing statistics with sample sizes shown; a median is not a promise.
+</footer>
+</div>
+<script>
+const REPO='https://raw.githubusercontent.com/adeola4/mscw-guilds/master';
+const TICK='https://raw.githubusercontent.com/adeola4/mscw-ticker-data/master/data.json';
+const ISSUES='https://github.com/adeola4/mscw-guilds/issues/new?template=guild-listing.md';
+document.getElementById('issuelink').href=ISSUES;
+document.getElementById('submitlink').href=ISSUES;
+
+async function loadGuilds(){
+  let g=[];
+  try{
+    const r=await fetch(`${REPO}/guilds.json?cb=${Date.now()}`);
+    if(r.ok){const d=await r.json();g=d.guilds||[];}
+  }catch(e){}
+  const focSel=document.getElementById('ffoc');
+  [...new Set(g.map(x=>x.focus).filter(Boolean))].forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f;focSel.appendChild(o)});
+  function render(){
+    const q=document.getElementById('q').value.toLowerCase();
+    const rec=document.getElementById('frec').value;
+    const foc=document.getElementById('ffoc').value;
+    const list=g.filter(x=>(!q||(x.name+' '+(x.message||'')).toLowerCase().includes(q))&&(!rec||x.recruiting==='yes')&&(!foc||x.focus===foc));
+    const box=document.getElementById('guilds');
+    box.innerHTML='';
+    document.getElementById('empty').style.display=list.length?'none':'block';
+    for(const x of list){
+      const d=document.createElement('div');d.className='gcard';
+      const tags=[x.recruiting==='yes'?'<span class="tag rec">RECRUITING</span>':'<span class="tag">closed</span>'];
+      if(x.focus)tags.push(`<span class="tag">${x.focus}</span>`);
+      if(x.members)tags.push(`<span class="tag">${x.members}${x.capacity?'/'+x.capacity:''} members</span>`);
+      if(x.hours)tags.push(`<span class="tag">${x.hours}</span>`);
+      d.innerHTML=`<div class="gname">${esc(x.name)}</div><div>${tags.join('')}</div>`+
+        (x.master?`<div class="msg">GM: ${esc(x.master)}</div>`:'')+
+        (x.message?`<div class="msg">“${esc(x.message)}”</div>`:'')+
+        (x.contact?`<div class="contact">Contact: <b>${esc(x.contact)}</b></div>`:'');
+      box.appendChild(d);
+    }
+  }
+  ['q','frec','ffoc'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+  render();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function loadBuys(){
+  try{
+    const r=await fetch(`${TICK}?cb=${Date.now()}`);
+    if(!r.ok)return;
+    const d=await r.json();
+    const BUDGET=500000;
+    const rows=[];
+    const items=(d.items||[]).filter(i=>i.median);
+    items.sort((a,b)=>(b.settled_all||0)-(a.settled_all||0));
+    for(const i of items.slice(0,7)){
+      const units=Math.floor(BUDGET/i.median);
+      if(units<1){rows.push([i.name,`<1 (${fmt(i.median)}/ea)`]);continue}
+      rows.push([`${i.name} <span style="color:var(--dim)">n=${i.samples||0}</span>`,`${fmt(units)} × ${fmt(i.median)}`]);
+    }
+    const t=document.getElementById('buys');
+    if(!rows.length){t.innerHTML='<tr><td style="color:var(--dim)">no gated medians available right now</td></tr>';return}
+    t.innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')+
+      `<tr><td colspan="2" style="color:var(--dim);font-size:12.5px;padding-top:8px">…that's one guild-founding fee. Updated ${esc((d.updated_at||'').slice(0,16).replace('T',' '))} UTC · board holds only items passing the sample gate.</td></tr>`;
+  }catch(e){}
+}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n))}
+loadGuilds();loadBuys();
+setInterval(()=>{loadGuilds();loadBuys()},120000);
+</script>
+</body>
+</html>
