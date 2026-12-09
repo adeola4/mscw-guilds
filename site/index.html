@@ -307,8 +307,12 @@ async function loadMedians(){
   try{
     const r=await fetch(`${TICK}?cb=${Date.now()}`); if(!r.ok)return;
     const d=await r.json();
-    MEDIANS=(d.items||[]).filter(i=>i.median).map(i=>({name:i.name,median:i.median,n:i.samples||0,liq:i.settled_all||0}))
-      .sort((a,b)=>b.liq-a.liq);
+    let pool=(d.items||[]).filter(i=>i.median&&i.median<=1e8).map(i=>({name:i.name,median:i.median,n:i.samples||0,liq:i.settled_all||0}));
+    // honesty filter: n>=3 first; relax only if the board is too thin to fill the table
+    for(const minN of [3,2,1]){
+      const f=pool.filter(m=>m.n>=minN).sort((a,b)=>b.liq-a.liq);
+      if(f.length>=4||minN===1){MEDIANS=f;break}
+    }
     render500(); plan();
   }catch(e){}
 }
@@ -342,8 +346,12 @@ function plan(){
 function render500(){
   const t=document.getElementById('buys500');
   if(!MEDIANS||!MEDIANS.length){t.innerHTML='<tr><td style="color:var(--dim)">live medians unavailable</td></tr>';return}
-  t.innerHTML='<tr><th>item</th><th>median (n=)</th><th>per 500k</th></tr>'+
-    MEDIANS.slice(0,6).map(m=>`<tr><td>${esc(m.name)}</td><td>${full(m.median)} <span style="color:var(--faint)">(n=${m.n})</span></td><td>${full(Math.floor(500000/m.median))}×</td></tr>`).join('');
+  t.innerHTML='<tr><th>item</th><th>median (n=)</th><th>vs one founding fee</th></tr>'+
+    MEDIANS.slice(0,6).map(m=>{
+      const u=500000/m.median;
+      const cell=u>=1?full(Math.floor(u))+'×':'1 unit = '+u.toFixed(2)+' fees';
+      return `<tr><td>${esc(m.name)}</td><td>${full(m.median)} <span style="color:var(--faint)">(n=${m.n})</span></td><td>${cell}</td></tr>`;
+    }).join('');
 }
 
 /* directory */
