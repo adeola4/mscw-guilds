@@ -282,7 +282,7 @@ const TICK='https://raw.githubusercontent.com/adeola4/mscw-ticker-data/master/da
 const ISSUES='https://github.com/adeola4/mscw-guilds/issues/new?template=guild-listing.md';
 document.getElementById('issuelink').href=ISSUES;
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmt(n){return n>=1e6?(n/1e6).toFixed(n>=1e7?0:(n%1e6===0?0:1))+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n))}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(n%1e6===0?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n))}
 function full(n){return Number(n).toLocaleString('en-US')}
 
 /* ladder: patch table = cap×10,000 per rung, 25..200 step 5 (verified against all 36 rows) */
