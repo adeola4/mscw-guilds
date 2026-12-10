@@ -1,2 +1,5 @@
 site/.vercel/
 site/.env.local
+bot/guildbot.env
+bot/guildbot.db
+bot/__pycache__/

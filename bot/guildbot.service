@@ -1,0 +1,13 @@
+[Unit]
+Description=Guild Vault Bot (MSCW guild Discord suite)
+After=network-online.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/mscw-guilds/bot
+EnvironmentFile=/home/ubuntu/mscw-guilds/bot/guildbot.env
+ExecStart=/usr/bin/python3 /home/ubuntu/mscw-guilds/bot/guildbot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
