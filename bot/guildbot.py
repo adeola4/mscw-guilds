@@ -24,6 +24,8 @@ def db():
         amount INTEGER, at TEXT);
     CREATE TABLE IF NOT EXISTS holds(discord_id INTEGER, user_id INTEGER, name TEXT,
         map TEXT, since REAL, PRIMARY KEY(discord_id, user_id));
+    CREATE TABLE IF NOT EXISTS market(discord_id INTEGER, user_id INTEGER, name TEXT,
+        kind TEXT, item TEXT, price INTEGER, since REAL, PRIMARY KEY(discord_id, user_id, kind, item));
     """)
     return c
 
@@ -139,11 +141,66 @@ async def maps(ctx):
     lines = [f'{"🟢" if time.time()-s < 7200 else "🟡"} **{n}** → {m} ({int((time.time()-s)//60)}m ago)' for n, m, s in who]
     await ctx.reply('**Map holds:**\n' + '\n'.join(lines) + '\n🟢 fresh · 🟡 over 2h — ping them in chat. Release: `!leave`')
 
+@bot.command(name='sell')
+async def sell(ctx, price: str, *, item: str):
+    """List an item you're selling: !sell 150000 Fireman's Axe"""
+    await _list(ctx, 'sell', price, item)
+
+@bot.command(name='buy')
+async def buy(ctx, price: str, *, item: str):
+    """Post what you want to buy: !buy 80000 Emerald Earrings"""
+    await _list(ctx, 'buy', price, item)
+
+async def _list(ctx, kind, price, item):
+    p = price.replace(',', '').replace('k', '000').replace('m', '000000')
+    if not p.isdigit() or int(p) <= 0: return await ctx.reply(f'`!{kind} <price> <item>` — price like 150000 or 150k')
+    c = db(); g = grow(c, ctx.guild.id)
+    if not g: return await ctx.reply('Guild not registered — GM: `!register <guild name>`')
+    c.execute('INSERT INTO market VALUES(?,?,?,?,?,?,?) ON CONFLICT(discord_id,user_id,kind,item) DO UPDATE SET price=?,name=?,since=?',
+              (ctx.guild.id, ctx.author.id, ctx.author.display_name, kind, item, int(p), time.time(),
+               int(p), ctx.author.display_name, time.time()))
+    c.commit()
+    # match: someone on the opposite side already listed this item
+    opp = 'buy' if kind == 'sell' else 'sell'
+    match = c.execute('SELECT name,price FROM market WHERE discord_id=? AND kind=? AND LOWER(item)=? AND user_id!=?',
+                      (ctx.guild.id, opp, item.lower(), ctx.author.id)).fetchone()
+    c.close()
+    verb = 'selling' if kind == 'sell' else 'buying'
+    line = f'🛒 **{ctx.author.display_name}** is {verb} **{item}** at **{fmt(p)}** mesos.'
+    if match:
+        line += f'\n🤝 **MATCH:** {match[0]} already has a {opp} listing for it at {fmt(match[1])} — ping each other!'
+    await ctx.reply(line)
+
+@bot.command(name='market')
+async def market(ctx):
+    """Live guild trade board: who's selling what, who's buying what."""
+    c = db(); g = grow(c, ctx.guild.id)
+    if not g: return await ctx.reply('Guild not registered — GM: `!register <guild name>`')
+    rows = c.execute('SELECT kind,name,item,price,since FROM market WHERE discord_id=? ORDER BY kind,since DESC LIMIT 30', (ctx.guild.id,)).fetchall()
+    c.close()
+    if not rows: return await ctx.reply('Trade board is empty. Post one: `!sell 150000 Fireman\'s Axe` or `!buy 80000 Emerald Earrings`')
+    sells = [f'💰 **{n}** sells {i} — {fmt(p)} ({int((time.time()-s)//60)}m)' for k, n, i, p, s in rows if k == 'sell']
+    buys = [f'🛍️ **{n}** buys {i} — {fmt(p)} ({int((time.time()-s)//60)}m)' for k, n, i, p, s in rows if k == 'buy']
+    out = '**Guild trade board**\n'
+    if sells: out += '**Selling:**\n' + '\n'.join(sells) + '\n'
+    if buys: out += '**Buying:**\n' + '\n'.join(buys)
+    await ctx.reply(out + '\nDone trading? `!unlist <item>` removes your listing.')
+
+@bot.command(name='unlist')
+async def unlist(ctx, *, item: str):
+    c = db()
+    n = c.execute('DELETE FROM market WHERE discord_id=? AND user_id=? AND LOWER(item)=?',
+                  (ctx.guild.id, ctx.author.id, item.lower())).rowcount
+    c.commit(); c.close()
+    await ctx.reply(f'Removed your {item} listing.' if n else 'No listing found for that item — check `!market`.')
+
 @bot.command(name='gvhelp')
 async def gvhelp(ctx):
     await ctx.reply('**Guild Vault bot**\n'
                     'GM: `!register <guild name>` · `!cap <n>` · `!goal <cap|mesos> [label]`\n'
-                    'Everyone: `!donate <amount>` · `!vault` · `!hold <map>` · `!leave` · `!maps`')
+                    'Money: `!donate <amount>` · `!vault`\n'
+                    'Maps: `!hold <map>` · `!leave` · `!maps`\n'
+                    'Trading: `!sell <price> <item>` · `!buy <price> <item>` · `!market` · `!unlist <item>`')
 
 if __name__ == '__main__':
     if not TOKEN:
